@@ -8,6 +8,7 @@ RunBiomechanics est un projet indépendant en développement. Il permet d'import
 
 ## Fonctionnalités
 
+- Onglet « Évolution » : volume par semaine, allure et fréquence cardiaque par mois, avec une comparaison des 4 dernières semaines.
 - Tableau de bord : nombre de séances, distance cumulée, allure moyenne et fréquence cardiaque moyenne si disponible.
 - Import d'un fichier CSV personnel.
 - Graphique de la distance par séance et historique filtrable.
@@ -15,6 +16,15 @@ RunBiomechanics est un projet indépendant en développement. Il permet d'import
 - Comparaison descriptive des chaussures : nombre de séances, kilomètres et allure observée.
 - Données de démonstration incluses pour essayer l'application immédiatement.
 - Tests automatisés des fonctions de calcul et de préparation des données.
+
+## Installer l'application sur téléphone
+
+L'application tourne sur un serveur : il faut la publier une fois (par exemple sur Streamlit Community Cloud), puis l'ouvrir depuis le téléphone.
+
+- **iPhone (Safari)** : ouvre l'adresse, touche le bouton Partager, puis « Sur l'écran d'accueil ».
+- **Android (Chrome)** : ouvre l'adresse, touche les trois points, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+
+Le raccourci s'ouvre ensuite comme une application. Une connexion Internet reste nécessaire, car les calculs se font sur le serveur.
 
 ## Aperçu des données acceptées
 
