@@ -10,6 +10,7 @@ from garmin_personal_api import (
     PersonalApiAuthenticator,
 )
 from metrics import format_pace, prepare_runs, summarize_runs
+from plan_trail import render_plan_page
 
 
 # =====================================================
@@ -491,15 +492,24 @@ m4.metric(
 # ONGLETS
 # =====================================================
 
-overview_tab, physiology_tab, biomechanics_tab, shoes_tab, help_tab = st.tabs(
+overview_tab, physiology_tab, biomechanics_tab, shoes_tab, plan_tab, help_tab = st.tabs(
     [
         "Vue d'ensemble",
         "Indicateurs",
         "Biomécanique",
         "Chaussures",
+        "Plan trail",
         "Aide / CSV",
     ]
 )
+
+
+# =====================================================
+# PLAN TRAIL
+# =====================================================
+
+with plan_tab:
+    render_plan_page(data)
 
 
 # =====================================================
