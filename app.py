@@ -9,8 +9,10 @@ from garmin_personal_api import (
     GarminPersonalApiClient,
     PersonalApiAuthenticator,
 )
+from evolution import render_evolution
 from metrics import format_pace, prepare_runs, summarize_runs
 from plan_trail import render_plan_page
+from theme import apply_theme, hero, install_app_hints
 
 
 # =====================================================
@@ -35,133 +37,11 @@ if "garmin_activities" not in st.session_state:
 # IDENTITÉ VISUELLE — RUNBIOMECHANICS
 # =====================================================
 
-st.markdown(
-    """
-    <style>
-        .stApp {
-            background-color: #080F17;
-            color: #F0F5F8;
-        }
-
-        .block-container {
-            max-width: 1450px;
-            padding-top: 2.5rem;
-            padding-bottom: 3rem;
-        }
-
-        section[data-testid="stSidebar"] {
-            background-color: #0D1722;
-            border-right: 1px solid #233342;
-        }
-
-        h1, h2, h3, h4 {
-            color: #F0F5F8 !important;
-        }
-
-        .stCaption, [data-testid="stCaptionContainer"] {
-            color: #8FA3B5;
-        }
-
-        [data-testid="stMetric"] {
-            background-color: #111D29;
-            border: 1px solid #233746;
-            border-radius: 12px;
-            padding: 18px;
-        }
-
-        [data-testid="stMetricLabel"] {
-            color: #8FA3B5 !important;
-        }
-
-        [data-testid="stMetricValue"] {
-            color: #20DCC3 !important;
-        }
-
-        .stTabs [data-baseweb="tab"] {
-            color: #8FA3B5;
-            font-weight: 600;
-        }
-
-        .stTabs [aria-selected="true"] {
-            color: #20DCC3 !important;
-        }
-
-        .stTabs [data-baseweb="tab-highlight"] {
-            background-color: #20DCC3;
-        }
-
-        .stButton > button {
-            background-color: #20DCC3;
-            color: #08131B;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-        }
-
-        .stButton > button:hover {
-            background-color: #61EAD8;
-            color: #08131B;
-        }
-
-        [data-testid="stDataFrame"] {
-            border: 1px solid #233746;
-            border-radius: 10px;
-        }
-
-        hr {
-            border-color: #233746;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-px.defaults.template = "plotly_dark"
-px.defaults.color_discrete_sequence = [
-    "#20DCC3",
-    "#4D9DE0",
-    "#A78BFA",
-    "#F0B45A",
-    "#F1789B",
-]
-
-st.html(
-    """
-    <div style="
-        padding: 28px 30px;
-        background: linear-gradient(120deg, #111D29, #142C38);
-        border: 1px solid #284353;
-        border-radius: 16px;
-        margin-bottom: 25px;
-    ">
-        <div style="
-            color: #20DCC3;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 3px;
-            margin-bottom: 12px;
-        ">
-            RUNNING PERFORMANCE LAB
-        </div>
-
-        <div style="
-            font-size: 38px;
-            font-weight: 800;
-            color: #F0F5F8;
-            letter-spacing: -1px;
-        ">
-            RunBiomechanics<span style="color:#20DCC3;">.</span>
-        </div>
-
-        <div style="
-            color: #A6B8C7;
-            font-size: 16px;
-            margin-top: 8px;
-        ">
-            Explorer · Mesurer · Comprendre la performance en course à pied
-        </div>
-    </div>
-    """
+apply_theme()
+install_app_hints()
+hero(
+    "RunBiomechanics",
+    "Suis ta progression, comprends tes données et prépare tes objectifs.",
 )
 
 st.info(
@@ -492,16 +372,25 @@ m4.metric(
 # ONGLETS
 # =====================================================
 
-overview_tab, physiology_tab, biomechanics_tab, shoes_tab, plan_tab, help_tab = st.tabs(
+evolution_tab, plan_tab, overview_tab, physiology_tab, biomechanics_tab, shoes_tab, help_tab = st.tabs(
     [
-        "Vue d'ensemble",
-        "Indicateurs",
-        "Biomécanique",
-        "Chaussures",
+        "Évolution",
         "Plan trail",
+        "Mes sorties",
+        "Cardio",
+        "Foulée (avancé)",
+        "Chaussures",
         "Aide / CSV",
     ]
 )
+
+
+# =====================================================
+# ÉVOLUTION
+# =====================================================
+
+with evolution_tab:
+    render_evolution(filtered)
 
 
 # =====================================================
@@ -517,7 +406,7 @@ with plan_tab:
 # =====================================================
 
 with overview_tab:
-    st.markdown("### Profil biomécanique")
+    st.markdown("### Résumé de tes indicateurs de foulée")
 
     st.write(
         "Les valeurs ci-dessous résument les indicateurs disponibles dans "
@@ -634,6 +523,7 @@ with overview_tab:
 
 with physiology_tab:
     st.markdown("### Fréquence cardiaque")
+    st.caption("Fréquence cardiaque par sortie. Pour la tendance mensuelle, voir l'onglet Évolution.")
 
     if (
         "avg_hr_bpm" in filtered.columns
@@ -708,6 +598,10 @@ with physiology_tab:
 # =====================================================
 
 with biomechanics_tab:
+    st.info(
+        "Onglet avancé : ces indicateurs viennent de capteurs (montre, accéléromètre). "
+        "Ils varient beaucoup d'une sortie à l'autre : regarde la tendance sur plusieurs semaines, pas une sortie isolée."
+    )
     st.markdown("### Analyse de ta foulée")
 
     st.write(
