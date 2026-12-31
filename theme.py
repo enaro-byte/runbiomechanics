@@ -5,7 +5,6 @@ from __future__ import annotations
 import plotly.graph_objects as go
 import plotly.express as px
 import streamlit as st
-import streamlit.components.v1 as components
 
 BG = "#080F17"
 PANEL = "#111D29"
@@ -139,7 +138,7 @@ def install_app_hints() -> None:
     Best effort : le navigateur peut ignorer ces balises selon l'hébergement.
     L'installation sur téléphone reste possible via « Ajouter à l'écran d'accueil ».
     """
-    components.html(
+    st.iframe(
         """
         <script>
         try {
@@ -162,5 +161,5 @@ def install_app_hints() -> None:
         }
         </script>
         """,
-        height=0,
+        height=1,
     )

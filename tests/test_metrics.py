@@ -42,3 +42,10 @@ def test_summarize_runs():
     assert result["sessions"] == 2
     assert result["distance_km"] == 15.0
     assert result["pace_min_km"] == 6.0
+
+
+def test_format_pace_short():
+    from metrics import format_pace_short
+
+    assert format_pace_short(5.95) == "5:57 /km"
+    assert format_pace_short(6.0) == "6:00 /km"
