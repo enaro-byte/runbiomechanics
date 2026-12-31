@@ -10,7 +10,7 @@ from garmin_personal_api import (
     PersonalApiAuthenticator,
 )
 from evolution import render_evolution
-from metrics import format_pace, prepare_runs, summarize_runs
+from metrics import format_pace, format_pace_short, prepare_runs, summarize_runs
 from plan_trail import render_plan_page
 from theme import apply_theme, hero, install_app_hints
 
@@ -44,10 +44,8 @@ hero(
     "Suis ta progression, comprends tes données et prépare tes objectifs.",
 )
 
-st.info(
-    "**Prototype éducatif :** les résultats décrivent uniquement les données importées. "
-    "Ils ne constituent ni une mesure biomécanique complète, ni un diagnostic médical, "
-    "ni une recommandation personnalisée d'entraînement."
+st.caption(
+    "Prototype éducatif : résultats descriptifs, ni diagnostic médical ni conseil personnalisé."
 )
 
 
@@ -352,7 +350,7 @@ m2.metric("Distance cumulée", f"{summary['distance_km']:.1f} km")
 m3.metric(
     "Allure moyenne",
     (
-        format_pace(summary["pace_min_km"])
+        format_pace_short(summary["pace_min_km"])
         if summary["pace_min_km"] is not None
         else "—"
     ),
@@ -487,11 +485,11 @@ with overview_tab:
         opacity=0.9,
     )
 
-    st.plotly_chart(distance_chart, use_container_width=True)
+    st.plotly_chart(distance_chart, width="stretch")
 
     st.markdown("### Historique détaillé")
 
-    columns_to_show = [
+    all_columns = [
         column
         for column in [
             "date",
@@ -506,15 +504,26 @@ with overview_tab:
         ]
         if column in filtered.columns
     ]
+    # Sur téléphone, seules les colonnes principales sont visibles par défaut.
+    main_columns = [
+        column
+        for column in ["date", "distance_km", "pace_label", "avg_hr_bpm", "elevation_m"]
+        if column in filtered.columns
+    ]
+    sorted_history = filtered.sort_values("date", ascending=False)
 
     st.dataframe(
-        filtered[columns_to_show].sort_values(
-            "date",
-            ascending=False,
-        ),
-        use_container_width=True,
+        sorted_history[main_columns],
+        width="stretch",
         hide_index=True,
     )
+
+    with st.expander("Voir toutes les colonnes"):
+        st.dataframe(
+            sorted_history[all_columns],
+            width="stretch",
+            hide_index=True,
+        )
 
 
 # =====================================================
@@ -547,7 +556,7 @@ with physiology_tab:
             },
         )
 
-        st.plotly_chart(hr_chart, use_container_width=True)
+        st.plotly_chart(hr_chart, width="stretch")
     else:
         st.write(
             "Aucune fréquence cardiaque disponible. "
@@ -578,7 +587,7 @@ with physiology_tab:
             },
         )
 
-        st.plotly_chart(cadence_chart, use_container_width=True)
+        st.plotly_chart(cadence_chart, width="stretch")
     else:
         st.write(
             "Aucune cadence disponible. "
@@ -665,7 +674,7 @@ with biomechanics_tab:
                 },
             )
 
-            st.plotly_chart(chart, use_container_width=True)
+            st.plotly_chart(chart, width="stretch")
             st.caption(
                 f"{len(chart_data)} sortie(s) avec une donnée disponible."
             )
@@ -752,7 +761,7 @@ with biomechanics_tab:
 
             st.plotly_chart(
                 relation_chart,
-                use_container_width=True,
+                width="stretch",
             )
 
             if (
@@ -877,7 +886,7 @@ with biomechanics_tab:
 
             st.plotly_chart(
                 stride_chart,
-                use_container_width=True,
+                width="stretch",
             )
 
             if (
@@ -1002,7 +1011,7 @@ with biomechanics_tab:
 
             st.plotly_chart(
                 vertical_chart,
-                use_container_width=True,
+                width="stretch",
             )
 
             if (
@@ -1127,7 +1136,7 @@ with biomechanics_tab:
 
             st.plotly_chart(
                 contact_chart,
-                use_container_width=True,
+                width="stretch",
             )
 
             if (
@@ -1207,7 +1216,7 @@ with shoes_tab:
             },
         )
 
-        st.plotly_chart(mileage_chart, use_container_width=True)
+        st.plotly_chart(mileage_chart, width="stretch")
 
         st.markdown("#### Biomécanique selon le kilométrage")
 
@@ -1255,7 +1264,7 @@ with shoes_tab:
                     },
                 )
 
-                st.plotly_chart(chart, use_container_width=True)
+                st.plotly_chart(chart, width="stretch")
     else:
         st.info("Aucune sortie associée aux Nike Pegasus 41.")
 
@@ -1314,7 +1323,7 @@ with shoes_tab:
         "mean_pace_min_km"
     ].map(
         lambda value: (
-            format_pace(value) if pd.notna(value) else "—"
+            format_pace_short(value) if pd.notna(value) else "—"
         )
     )
 
@@ -1360,7 +1369,7 @@ with shoes_tab:
 
     st.dataframe(
         display_data,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -1378,7 +1387,7 @@ with shoes_tab:
         text_auto=".1f",
     )
 
-    st.plotly_chart(distance_chart, use_container_width=True)
+    st.plotly_chart(distance_chart, width="stretch")
 
     st.markdown("#### Allure moyenne par chaussure")
 
@@ -1393,7 +1402,7 @@ with shoes_tab:
         },
     )
 
-    st.plotly_chart(pace_chart, use_container_width=True)
+    st.plotly_chart(pace_chart, width="stretch")
 
     # Relation entre le poids de la chaussure et l'allure moyenne
     if "weight_g" in shoe_stats.columns:
@@ -1434,7 +1443,7 @@ with shoes_tab:
 
             st.plotly_chart(
                 weight_chart,
-                use_container_width=True,
+                width="stretch",
             )
 
     # Répartition des surfaces
@@ -1462,7 +1471,7 @@ with shoes_tab:
 
         st.plotly_chart(
             surface_chart,
-            use_container_width=True,
+            width="stretch",
         )
 
     st.warning(

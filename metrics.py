@@ -49,6 +49,13 @@ def format_pace(minutes_per_km: float) -> str:
     return f"{minutes}:{seconds:02d} min/km"
 
 
+def format_pace_short(minutes_per_km: float) -> str:
+    """Format pace as M:SS /km, plus court pour les petits écrans."""
+    total_seconds = max(0, round(float(minutes_per_km) * 60))
+    minutes, seconds = divmod(total_seconds, 60)
+    return f"{minutes}:{seconds:02d} /km"
+
+
 def prepare_runs(frame: pd.DataFrame) -> pd.DataFrame:
     """Validate, clean and enrich an imported running-session dataframe.
 

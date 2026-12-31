@@ -155,7 +155,7 @@ def render_evolution(frame: pd.DataFrame) -> None:
     fig.add_bar(x=weekly["semaine"], y=weekly["distance_km"], name="Km de la semaine", marker_color=TEAL, opacity=0.85)
     fig.add_scatter(x=weekly["semaine"], y=weekly["km_moyenne_4s"], name="Moyenne 4 semaines", mode="lines", line=dict(color=AMBER, width=3))
     fig.update_yaxes(title_text="Kilomètres")
-    st.plotly_chart(style_figure(fig), use_container_width=True)
+    st.plotly_chart(style_figure(fig), width="stretch")
 
     if weekly["denivele_m"].sum() > 0:
         st.markdown("### Dénivelé par semaine")
@@ -163,7 +163,7 @@ def render_evolution(frame: pd.DataFrame) -> None:
         fig_d = go.Figure()
         fig_d.add_bar(x=weekly["semaine"], y=weekly["denivele_m"], name="D+ (m)", marker_color=BLUE)
         fig_d.update_yaxes(title_text="Mètres de D+")
-        st.plotly_chart(style_figure(fig_d), use_container_width=True)
+        st.plotly_chart(style_figure(fig_d), width="stretch")
 
     st.markdown("### Allure moyenne par mois")
     st.caption(
@@ -183,7 +183,7 @@ def render_evolution(frame: pd.DataFrame) -> None:
             hovertemplate="%{x|%B %Y}<br>%{y:.2f} min/km<br>%{customdata:.0f} km<extra></extra>",
         )
         fig_p.update_yaxes(title_text="min/km (plus haut = plus rapide)", autorange="reversed")
-        st.plotly_chart(style_figure(fig_p), use_container_width=True)
+        st.plotly_chart(style_figure(fig_p), width="stretch")
 
     st.markdown("### Fréquence cardiaque moyenne par mois")
     st.caption(
@@ -202,7 +202,7 @@ def render_evolution(frame: pd.DataFrame) -> None:
             hovertemplate="%{x|%B %Y}<br>%{y:.0f} bpm<extra></extra>",
         )
         fig_h.update_yaxes(title_text="bpm")
-        st.plotly_chart(style_figure(fig_h), use_container_width=True)
+        st.plotly_chart(style_figure(fig_h), width="stretch")
     else:
         st.info("Pas de fréquence cardiaque dans les données importées.")
 
