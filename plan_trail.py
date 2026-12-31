@@ -9,15 +9,14 @@ de qualité et les footings se cochent à la main.
 from __future__ import annotations
 
 import datetime as dt
-import json
-from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
 
+from plan_storage import load_state, save_changes
+
 RACE_NAME = "10 ronde des Châteaux – trail 17 km / 480 D+"
 RACE_DATE = dt.date(2027, 3, 21)
-STATE_FILE = Path("plan_trail_state.json")
 
 
 class Semaine(NamedTuple):
@@ -90,22 +89,13 @@ def course_faite(runs: pd.DataFrame) -> bool:
     return not runs[(runs["jour"] == RACE_DATE) & (runs["km"] >= 16)].empty
 
 
-def load_state() -> dict:
-    if STATE_FILE.exists():
-        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
-    return {}
-
-
-def save_state(state: dict) -> None:
-    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
 def render_plan_page(data: pd.DataFrame) -> None:
     """Affiche la page du plan. ``data`` est le DataFrame préparé de l'application."""
     import streamlit as st
 
     runs = load_runs(data)
     state = load_state()
+    etat_initial = dict(state)
     aujourdhui = dt.date.today()
 
     st.markdown(f"### Plan – {RACE_NAME}")
@@ -153,5 +143,5 @@ def render_plan_page(data: pd.DataFrame) -> None:
                 total += 1
                 faits += int(coche)
 
-    save_state(state)
+    save_changes({cle: v for cle, v in state.items() if etat_initial.get(cle) != v})
     st.progress(faits / total if total else 0.0, text=f"{faits}/{total} objectifs validés")
