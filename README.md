@@ -26,6 +26,32 @@ L'application tourne sur un serveur : il faut la publier une fois (par exemple s
 
 Le raccourci s'ouvre ensuite comme une application. Une connexion Internet reste nécessaire, car les calculs se font sur le serveur.
 
+## Sauvegarder le plan trail en ligne (Supabase)
+
+Par défaut, les cases cochées du plan trail sont enregistrées dans un fichier local. Pour qu'elles soient partagées entre ton PC et ton téléphone et conservées après un redéploiement :
+
+1. Crée un projet gratuit sur https://supabase.com.
+2. Dans **SQL Editor**, exécute :
+
+```sql
+create table if not exists plan_trail_state (
+  cle text primary key,
+  coche boolean not null default false
+);
+alter table plan_trail_state enable row level security;
+create policy "acces application" on plan_trail_state for all using (true) with check (true);
+```
+
+3. Dans **Project Settings → API**, copie l'URL du projet et la clé `anon` (publique).
+4. Ajoute-les dans les Secrets de l'application (même endroit que la clé Garmin) :
+
+```toml
+SUPABASE_URL = "https://xxxx.supabase.co"
+SUPABASE_KEY = "ta clé anon"
+```
+
+Sans ces secrets, l'application continue de fonctionner avec le fichier local.
+
 ## Aperçu des données acceptées
 
 | Colonne | Obligatoire ? | Description |
